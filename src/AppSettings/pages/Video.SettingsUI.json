@@ -9,6 +9,7 @@
         "isStreamSource": "QGroundControl.videoManager.isStreamSource",
         "tilesShown": "QGroundControl.settingsManager.videoSettings.maxVideoTiles.rawValue > 0",
         "usbCamera": "QGroundControl.videoManager.hasUvcCamera",
+        "localCameraSelected": "usbCamera || (!sourceDisabled && !autoStreamConfig && !isStreamSource && videoSource !== \"\")",
         "rtpLatencyVisible": "!QGroundControl.settingsManager.videoSettings.lowLatencyMode.rawValue",
         "gstreamerBackend": "QGroundControl.settingsManager.videoSettings.videoBackend.rawValue === VideoSettings.VideoBackendGStreamer",
         "decoderSettings": "QGroundControl.settingsManager.videoSettings.backendTakesDecoderSettings(QGroundControl.settingsManager.videoSettings.videoBackend.rawValue)",
@@ -33,15 +34,6 @@
                 {
                     "setting": "videoSettings.uvcCameraFormat",
                     "control": "combobox",
-                    "showWhen": "usbCamera"
-                },
-                {
-                    "setting": "videoSettings.uvcCameraRotation",
-                    "control": "combobox",
-                    "showWhen": "usbCamera"
-                },
-                {
-                    "setting": "videoSettings.uvcCameraMirror",
                     "showWhen": "usbCamera"
                 },
                 {
@@ -73,6 +65,23 @@
                     "setting": "videoSettings.uvcFocusMode",
                     "control": "combobox",
                     "showWhen": "usbCamera && QGroundControl.videoManager.uvcCamera.focusAdjustable"
+                }
+            ]
+        },
+        {
+            "heading": "Camera Orientation",
+            "keywords": ["hdmi", "rear camera", "android", "rotation", "rotate", "mirror", "flip", "orientation"],
+            "showWhen": "localCameraSelected",
+            "controls": [
+                {
+                    "setting": "videoSettings.uvcCameraRotation",
+                    "control": "combobox"
+                },
+                {
+                    "setting": "videoSettings.uvcCameraMirror"
+                },
+                {
+                    "setting": "videoSettings.uvcCameraFlipVertical"
                 }
             ]
         },
