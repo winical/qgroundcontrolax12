@@ -294,23 +294,32 @@
         },
         {
             "name": "uvcCameraRotation",
-            "shortDesc": "Rotates the USB camera's picture clockwise, for a camera mounted on its side or upside down.",
-            "longDesc": "Rotates the USB camera's picture clockwise on screen and in screenshots, for a camera mounted on its side or upside down. Recordings keep the camera's own orientation.",
+            "shortDesc": "Rotates the local camera or HDMI input clockwise.",
+            "longDesc": "Rotates a local camera (including HDMI inputs exposed as Android cameras) clockwise on screen and in screenshots. Recordings keep the camera's own orientation.",
             "type": "uint32",
             "enumStrings": "0°,90°,180°,270°",
             "enumValues": "0,90,180,270",
             "default": 0,
-            "label": "USB Camera Rotation",
-            "keywords": "usb camera,uvc,webcam,rotate,rotation,orientation,upside down"
+            "label": "Camera Rotation",
+            "keywords": "usb camera,uvc,webcam,hdmi,android,rear camera,rotate,rotation,orientation,upside down"
         },
         {
             "name": "uvcCameraMirror",
-            "shortDesc": "Mirrors the USB camera's picture left to right, after any rotation.",
-            "longDesc": "Mirrors the USB camera's picture left to right, after any rotation, on screen and in screenshots, for a camera that looks at the operator or through a mirror. Recordings keep the camera's own picture.",
+            "shortDesc": "Mirrors the local camera picture left to right, after rotation.",
+            "longDesc": "Mirrors the local camera or HDMI input horizontally after rotation, on screen and in screenshots. Recordings keep the camera's own picture.",
             "type": "bool",
             "default": false,
-            "label": "Mirror USB Camera",
-            "keywords": "usb camera,uvc,webcam,mirror,flip,selfie"
+            "label": "Mirror Camera Horizontally",
+            "keywords": "usb camera,uvc,webcam,hdmi,mirror,flip,selfie"
+        },
+        {
+            "name": "uvcCameraFlipVertical",
+            "shortDesc": "Flips the local camera picture top to bottom, after rotation.",
+            "longDesc": "Flips the local camera or HDMI input vertically after rotation, on screen and in screenshots. It can be combined with horizontal mirroring. Recordings keep the camera's own picture.",
+            "type": "bool",
+            "default": false,
+            "label": "Flip Camera Vertically",
+            "keywords": "usb camera,uvc,webcam,hdmi,mirror,flip,vertical,orientation"
         },
         {
             "name": "uvcWhiteBalance",

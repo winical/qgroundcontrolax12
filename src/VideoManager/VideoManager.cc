@@ -212,7 +212,7 @@ void VideoManager::_connectSettings()
     // VideoTelemetryOverlay; recordingFormat, uvcRecordingCodec and uvcRecordingQuality, read when a recording starts;
     // saveTelemetrySubtitles, read when each of its files does; enableStorageLimit and maxVideoSize, read when one
     // starts and each minute while it runs; uvcCameraFormat, uvcCameraRotation, uvcCameraMirror, uvcWhiteBalance,
-    // uvcZoom, uvcExposureCompensation and uvcFocusMode, which go to the USB camera (below).
+    // uvcCameraFlipVertical, uvcZoom, uvcExposureCompensation and uvcFocusMode, which go to the local camera (below).
 
     // Live: the sources resolve their config again. VideoReceiver restarts for a config of another stream
     // (VideoReceiver::Config::sameStreamAs()).
@@ -272,15 +272,19 @@ void VideoManager::_connectSettings()
     (void) connect(_uvcCamera, &UVCCameraController::formatsChanged, this, offerUvcCameraFormats);
 
     const auto applyUvcTransform = [this] {
-        const int rotation = _videoSettings->uvcCameraRotation()->rawValue().toInt();
-        const bool mirrored = _videoSettings->uvcCameraMirror()->rawValue().toBool();
-        // On display, and in the camera's photos. uvcCameraRotation's values are degrees, as QtVideo::Rotation's are.
+        const bool flipVertical = _videoSettings->uvcCameraFlipVertical()->rawValue().toBool();
+        // Qt applies rotation then horizontal mirroring. A vertical flip is a half-turn followed by a horizontal
+        // mirror; combining both flips leaves just the half-turn. Use one transform for display and screenshots.
+        const int rotation = (_videoSettings->uvcCameraRotation()->rawValue().toInt() + (flipVertical ? 180 : 0)) % 360;
+        const bool mirrored = _videoSettings->uvcCameraMirror()->rawValue().toBool() != flipVertical;
+        // uvcCameraRotation's values are degrees, as QtVideo::Rotation's are.
         _cameraSource->setTransform(rotation, mirrored);
         _uvcCamera->setTransform(static_cast<QtVideo::Rotation>(rotation), mirrored);
     };
     applyUvcTransform();
     (void) connect(_videoSettings->uvcCameraRotation(), &Fact::rawValueChanged, this, applyUvcTransform);
     (void) connect(_videoSettings->uvcCameraMirror(), &Fact::rawValueChanged, this, applyUvcTransform);
+    (void) connect(_videoSettings->uvcCameraFlipVertical(), &Fact::rawValueChanged, this, applyUvcTransform);
 
     const auto applyUvcControls = [this] {
         UVCCameraController::Controls controls;

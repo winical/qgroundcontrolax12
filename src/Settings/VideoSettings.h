@@ -62,6 +62,7 @@ public:
     DEFINE_SETTINGFACT(uvcCameraFormat)
     DEFINE_SETTINGFACT(uvcCameraRotation)
     DEFINE_SETTINGFACT(uvcCameraMirror)
+    DEFINE_SETTINGFACT(uvcCameraFlipVertical)
     DEFINE_SETTINGFACT(uvcWhiteBalance)
     DEFINE_SETTINGFACT(uvcZoom)
     DEFINE_SETTINGFACT(uvcExposureCompensation)

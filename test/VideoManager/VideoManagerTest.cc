@@ -1162,6 +1162,29 @@ void VideoManagerTest::_testCameraTransformTurnsItsPicture()
     QVERIFY(camera->takeScreenshot(shot));
     QTRY_COMPARE_WITH_TIMEOUT(QImage(shot).size(), QSize(48, 64), TestTimeout::mediumMs());
     QCOMPARE(VideoTestHelpers::redCorner(QImage(shot)), std::optional<Qt::Corner>(Qt::TopLeftCorner));
+
+    // Flip vertically after rotation and horizontal mirroring: both flips combine into a half-turn.
+    const QString bothFlipsShot = tempFilePath(QStringLiteral("uvc-both-flips.png"));
+    _facts->set(_videoSettings->uvcCameraFlipVertical(), true);
+    QCOMPARE(output->property("orientation").toInt(), 270);
+    QVERIFY(!output->property("mirrored").toBool());
+    QVERIFY(camera->takeScreenshot(bothFlipsShot));
+    QTRY_COMPARE_WITH_TIMEOUT(QImage(bothFlipsShot).size(), QSize(48, 64), TestTimeout::mediumMs());
+    QCOMPARE(VideoTestHelpers::redCorner(QImage(bothFlipsShot)), std::optional<Qt::Corner>(Qt::BottomLeftCorner));
+
+    // Vertical flip alone: no change in dimensions, red moves from top left to bottom left.
+    const QString verticalShot = tempFilePath(QStringLiteral("uvc-vertical.png"));
+    _facts->set(_videoSettings->uvcCameraRotation(), 0);
+    _facts->set(_videoSettings->uvcCameraMirror(), false);
+    QCOMPARE(output->property("orientation").toInt(), 180);
+    QVERIFY(output->property("mirrored").toBool());
+    QVERIFY(camera->takeScreenshot(verticalShot));
+    QTRY_COMPARE_WITH_TIMEOUT(QImage(verticalShot).size(), QSize(64, 48), TestTimeout::mediumMs());
+    QCOMPARE(VideoTestHelpers::redCorner(QImage(verticalShot)), std::optional<Qt::Corner>(Qt::BottomLeftCorner));
+
+    _facts->set(_videoSettings->uvcCameraFlipVertical(), false);
+    QCOMPARE(output->property("orientation").toInt(), 0);
+    QVERIFY(!output->property("mirrored").toBool());
 }
 
 void VideoManagerTest::_testSourceErrorsReachUser()

@@ -198,7 +198,7 @@ Item {
             x:              root._thermalPipShown ? thermalOverlay.x + thermalOverlay.width + root._tilesMargin
                                                   : ScreenTools.defaultFontPixelWidth * 12
             y:              root.thermalPipTopInset + ScreenTools.edgeMargin
-            maximumWidth:   (fullScreenButton.visible ? fullScreenButton.x : root.width - root.tilesRightInset) - tiles.x - root._tilesMargin
+            maximumWidth:   (cameraControlsButton.visible ? cameraControlsButton.x : (fullScreenButton.visible ? fullScreenButton.x : root.width - root.tilesRightInset)) - tiles.x - root._tilesMargin
             videoManager:   root.videoManager
             shown:          root.showTiles
         }
@@ -320,6 +320,77 @@ Item {
                 singleClickTimer.restart()
             }
             mouseArea._dragging = false
+        }
+    }
+
+    // Local-camera display controls, including while the video occupies the whole screen. Keep them away from the
+    // vehicle camera controls and disable quick orientation changes while the active vehicle is armed.
+    Rectangle {
+        id: cameraControlsButton
+
+        objectName:     "videoViewCameraControlsButton"
+        x:              fullScreenButton.x - width - root._tilesMargin
+        y:              fullScreenButton.y
+        width:          Math.max(fullScreenButton.width, cameraControlsLabel.implicitWidth + 2 * ScreenTools.defaultFontPixelWidth)
+        height:         fullScreenButton.height
+        radius:         fullScreenButton.radius
+        color:          fullScreenButton.color
+        visible:        fullScreenButton.visible && root.videoManager.isUvc && (!root._activeVehicle || !root._activeVehicle.armed)
+                        && x >= ScreenTools.edgeMargin
+
+        onVisibleChanged: {
+            if (!visible) {
+                cameraControlsMenu.close()
+            }
+        }
+
+        QGCLabel {
+            id: cameraControlsLabel
+            anchors.centerIn: parent
+            text: qsTr("Video")
+            color: "white"
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: cameraControlsMenu.popup(cameraControlsButton, 0, cameraControlsButton.height)
+            onDoubleClicked: {}
+        }
+
+        QGCMenu {
+            id: cameraControlsMenu
+            modal: true
+
+            QGCMenuItem {
+                text: qsTr("Rotate clockwise (%1°)").arg(root._videoSettings.uvcCameraRotation.rawValue)
+                onTriggered: root._videoSettings.uvcCameraRotation.rawValue = (Number(root._videoSettings.uvcCameraRotation.rawValue) + 90) % 360
+            }
+            QGCMenuItem {
+                text: root._videoSettings.uvcCameraMirror.rawValue ? qsTr("Remove horizontal mirror") : qsTr("Mirror horizontally")
+                onTriggered: root._videoSettings.uvcCameraMirror.rawValue = !root._videoSettings.uvcCameraMirror.rawValue
+            }
+            QGCMenuItem {
+                text: root._videoSettings.uvcCameraFlipVertical.rawValue ? qsTr("Remove vertical flip") : qsTr("Flip vertically")
+                onTriggered: root._videoSettings.uvcCameraFlipVertical.rawValue = !root._videoSettings.uvcCameraFlipVertical.rawValue
+            }
+            QGCMenuSeparator {}
+            QGCMenuItem {
+                text: qsTr("Fit entire image (no crop)")
+                onTriggered: root._videoSettings.videoFit.rawValue = VideoSettings.VideoFitNoCrop
+            }
+            QGCMenuItem {
+                text: qsTr("Fill screen (crop edges)")
+                onTriggered: root._videoSettings.videoFit.rawValue = VideoSettings.VideoFitFill
+            }
+            QGCMenuSeparator {}
+            QGCMenuItem {
+                text: qsTr("Reset camera orientation")
+                onTriggered: {
+                    root._videoSettings.uvcCameraRotation.rawValue = 0
+                    root._videoSettings.uvcCameraMirror.rawValue = false
+                    root._videoSettings.uvcCameraFlipVertical.rawValue = false
+                }
+            }
         }
     }
 

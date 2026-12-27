@@ -18,9 +18,13 @@ Configure video streaming and recording settings.
   ones it offers, best first. **Auto** lets Qt choose: the highest resolution at 30 fps or more, often an MJPEG format,
   which costs CPU time to decode. YUYV and NV12 formats need no decoding but more USB bandwidth. A format chosen for
   another camera stays selected, listed as **(not offered)**, and Qt chooses for this camera.
-- **USB Camera Rotation** and **Mirror USB Camera** (USB cameras only) — turn the picture clockwise, for a camera mounted
-  on its side or upside down, and mirror it left to right after that. Photos follow; recordings keep the camera's own
-  picture.
+- **Camera Orientation** — for local cameras, including an HDMI input presented as an Android Rear Camera. Choose
+  **Camera Rotation** (0°, 90°, 180°, 270° clockwise), **Mirror Camera Horizontally**, and **Flip Camera Vertically**.
+  The flips are applied after rotation and can be combined. These settings are saved and are available even when a
+  selected local camera is disconnected. Photos follow; recordings keep the camera's own picture.
+- In the Fly View, the **Video** button next to the full-screen button offers the same orientation controls, a reset,
+  and quick choices to fit the whole image or fill the screen by cropping its edges. It is also available in full-screen
+  video when a local camera is the main picture and the vehicle is disarmed.
 - **USB Camera White Balance** (USB cameras that can set it) — **Auto**, or set for the light: **Sunlight**, **Cloudy**,
   **Shade**, **Tungsten**, **Fluorescent**, **Flash** or **Sunset**.
 - **USB Camera Zoom** (USB cameras that zoom) — from 1x up to the most the camera offers. On Linux Qt scales every
